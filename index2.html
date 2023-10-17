@@ -80,12 +80,21 @@
 
     <!-- Main Wrapper -->
     <div class="p-1 my-container active-cont">
-        <div class="generatedcurve">
+        <!-- <div class="card generatedcurve">
             <canvas id="myChart"></canvas>
+        </div> -->
+        <div class="row ms-0 me-0 justify-content-between">
+            <div class="card generatedcurve">
+                <h5 class="text-dark">Heart Signal</h5>
+                <canvas id="myChart"></canvas>
+            </div>
+            <!-- <div class="card col-md-6 generatedcurve1">
+                <canvas id="myChart"></canvas>
+            </div> -->
         </div>
 
-        <div class="finaldatatable">
-            <h3 class="text-dark">Final Data</h3>
+        <div class="card finaldatatable mt-2">
+            <h5 class="text-dark">Final Data</h5>
             <table id="finaldata" class="table">
                 <thead>
                     <tr>
@@ -109,8 +118,8 @@
             </table>
         </div>
 
-        <div class="collecteddatatable">
-            <h3 class="text-dark">Collected Data</h3>
+        <div class="card collecteddatatable mt-2">
+            <h5 class="text-dark">Collected Data</h5>
             <table id="collecteddata" class="table">
                 <thead>
                     <tr>
@@ -129,11 +138,8 @@
                 <tbody id="patient-data"></tbody>
             </table>
         </div>
-        
     </div>
-
     <!-- JavaScript to handle form submission and display data -->
-
 
     <!-- //Store data line by line Automatically -->
     <!-- Add a script tag to your HTML to handle form submission and display data -->

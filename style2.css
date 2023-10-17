@@ -78,8 +78,10 @@ ul .nav-link:hover {
   background-color: #04aa6d;
   color: white;
 }
+
+
 .generatedcurve {
-    height: 30vh;
+    height: 40vh;
     /* overflow: auto; */
   }
   .finaldatatable {
