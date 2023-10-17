@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bootstrap 5 Side Bar Navigation</title>
+    <!-- bootstrap 5 css -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl" crossorigin="anonymous" />
+    <!-- BOX ICONS CSS-->
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css" rel="stylesheet" />
+    <!-- custom css -->
+    <link rel="stylesheet" href="/style.css" />
+</head>
+
+<body>
+    <!-- Side-Nav -->
+    <div class="side-navbar active-nav d-flex flex-wrap flex-column" id="sidebar">
+        <ul class="nav flex-column text-white w-100">
+            <a href="#" style="background-color: #00212B;" class="nav-link h3 text-white">
+                ECG Monitoring System
+            </a>
+            <li href="#" class="nav-link">
+                <i class="bx bxs-dashboard"></i>
+                <span class="mx-2">Home</span>
+            </li>
+        </ul>
+        <div class="nav-link" style="background-color: #00212B; margin-top:10px">
+            <h4 class="text-white">Patient Details</h4>
+        </div>
+        <form class="nav-link" id="patient-form">
+            <div class="mb-3">
+                <input type="number" class="form-control" id="patientid" name="patientid" placeholder="Enter the ID No"
+                    required>
+            </div>
+            <div class="mb-3">
+                <input type="text" class="form-control" id="patientname" name="patientname"
+                    placeholder="Enter the Patient Name" required>
+            </div>
+            <div class="mb-3">
+                <input type="number" class="form-control" id="patientage" name="patientage"
+                    placeholder="Enter the Patient Age" required>
+            </div>
+            <div class="mb-3">
+                <select class="form-select" id="gender" name="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <button type="button" id="startbtn" class="btn btn-success" onclick="displayData()">
+                        <i class="bx bx-play-circle"></i> Start
+                    </button>
+                </div>
+                <div class="col-6">
+                    <button type="button" id="stopbtn" class="btn btn-danger" onclick="stopDataDisplay()">
+                        <i class="bx bx-stop-circle"></i> Stop
+                    </button>
+                </div>
+
+                <div class="col-6">
+                    <button type="button" id="savebtn" class="btn btn-info" onclick="saveFormInformation()">
+                        <i class="bx bx-save"></i> Save
+                    </button>
+
+                </div>
+                <div class="col-6">
+                    <button type="button" id="clearbtn" class="btn btn-warning" onclick="clearTable()">
+                        <i class="bx bx-x-circle"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Main Wrapper -->
+    <div class="p-1 my-container active-cont">
+        <div class="collecteddatatable">
+            <h3 class="text-dark">Collected Data</h3>
+            <table id="collecteddata" class="table">
+                <thead>
+                    <tr>
+                        <th>P</th>
+                        <th>Q</th>
+                        <th>R</th>
+                        <th>S</th>
+                        <th>T</th>
+                        <th>PR</th>
+                        <th>QRS</th>
+                        <th>RR</th>
+                        <th>QT</th>
+                        <th>QTc</th>
+                    </tr>
+                </thead>
+                <tbody id="patient-data"></tbody>
+            </table>
+        </div>
+        <div class="finaldatatable">
+            <h3 class="text-dark">Final Data</h3>
+            <table id="finaldata" class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>P</th>
+                        <th>Q</th>
+                        <th>R</th>
+                        <th>S</th>
+                        <th>T</th>
+                        <th>PR</th>
+                        <th>QRS</th>
+                        <th>RR</th>
+                        <th>QT</th>
+                        <th>QTc</th>
+                    </tr>
+                </thead>
+                <tbody id="final-data"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- JavaScript to handle form submission and display data -->
+
+
+    <!-- //Store data line by line Automatically -->
+    <!-- Add a script tag to your HTML to handle form submission and display data -->
+    <script>
+        let displayDataEnabled = false;
+
+        function isFormFilled() {
+            const patientId = document.getElementById("patientid").value;
+            const patientName = document.getElementById("patientname").value;
+            const patientAge = document.getElementById("patientage").value;
+            const gender = document.getElementById("gender").value;
+            return patientId !== "" && patientName !== "" && patientAge !== "" && gender !== "";
+        }
+
+        function getRandomData() {
+            // Generate random data here (modify as per your requirements)
+            return {
+                P: Math.random().toFixed(2),
+                Q: Math.random().toFixed(2),
+                R: Math.random().toFixed(2),
+                S: Math.random().toFixed(2),
+                T: Math.random().toFixed(2),
+                PR: Math.random().toFixed(2),
+                QRS: Math.random().toFixed(2),
+                RR: Math.random().toFixed(2),
+                QT: Math.random().toFixed(2),
+                QTc: Math.random().toFixed(2),
+            };
+        }
+
+        function displayData() {
+            if (isFormFilled()) {
+                displayDataEnabled = true;
+                const tableBody = document.getElementById("patient-data");
+                const finalDataBody = document.getElementById("final-data");
+            const newRow = finalDataBody.insertRow(-1);
+
+            const patientId = document.getElementById("patientid").value;
+            const patientName = document.getElementById("patientname").value;
+            const patientAge = document.getElementById("patientage").value;
+            const gender = document.getElementById("gender").value;
+
+            const cell1 = newRow.insertCell(0);
+            cell1.textContent = patientId;
+            const cell2 = newRow.insertCell(1);
+            cell2.textContent = patientName;
+            const cell3 = newRow.insertCell(2);
+            cell3.textContent = patientAge;
+            const cell4 = newRow.insertCell(3);
+            cell4.textContent = gender;
+
+                function addDataRow() {
+                    if (displayDataEnabled) {
+                        const data = getRandomData();
+                        const row = document.createElement("tr");
+
+                        for (const key in data) {
+                            const cell = document.createElement("td");
+                            cell.textContent = data[key];
+                            row.appendChild(cell);
+                        }
+
+                        tableBody.appendChild(row);
+                    }
+                }
+
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(addDataRow, i * 1000);
+                }
+            }
+        }
+ 
+
+        function stopDataDisplay() {
+            displayDataEnabled = false;
+        }
+
+        function clearTable() {
+            const patientDataBody = document.getElementById("patient-data");
+            const finalDataBody = document.getElementById("final-data");
+
+            patientDataBody.innerHTML = ""; // Clear patient-data
+            finalDataBody.innerHTML = "";   // Clear final-data
+        }
+
+    </script>
+
+
+    <!-- bootstrap js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-b5kHyXgcpbZJO/tY9Ul7kGkf1S0CWuKcCD38l8YkeH8z8QjE0GmW1gYU5S9FOnJ0"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
