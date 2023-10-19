@@ -50,8 +50,22 @@
     border-radius: 2rem;
     padding: 2px 20px;
   }
-  
-  /*Table Style*/
+
+  /*=======================Card Style==================*/
+  .analysis .card{
+    min-height: 250px;
+  }
+  .card {
+    margin-top: 15px;
+    /* min-width: 700px; */
+  }
+  .card-header{
+    background-color: #003847;
+    color: #fff;
+    text-align: center;
+  }
+
+  /*=======================Table Style==================*/
   #collecteddata td,
   #collecteddata th,
   #finaldata td,

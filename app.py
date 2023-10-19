@@ -3,44 +3,37 @@ import random
 
 app = Flask(__name__)
 
+# Sample data structure to store generated data
+generated_data = []
+
 @app.route('/')
 def index():
     return render_template('interface.html')
 
-def get_random_data():
-    # Generate random data here (modify as per your requirements)
-    return {
-        "P": round(random.uniform(0, 1), 2),
-        "Q": round(random.uniform(0, 1), 2),
-        "R": round(random.uniform(0, 1), 2),
-        "S": round(random.uniform(0, 1), 2),
-        "T": round(random.uniform(0, 1), 2),
-        "PR": round(random.uniform(0, 1), 2),
-        "QRS": round(random.uniform(0, 1), 2),
-        "RR": round(random.uniform(0, 1), 2),
-        "QT": round(random.uniform(0, 1), 2),
-        "QTc": round(random.uniform(0, 1), 2),
+@app.route('/start', methods=['POST'])
+def start_data_generation():
+    # Generate random data
+    data_entry = {
+        'P': random.randint(1, 100),
+        'Q': random.randint(1, 100),
+        'R': random.randint(1, 100),
+        'S': random.randint(1, 100),
+        'T': random.randint(1, 100),
+        'PR': random.randint(1, 100),
+        'QRS': random.randint(1, 100),
+        'RR': random.randint(1, 100),
+        'QT': random.randint(1, 100),
+        'QTc': random.randint(1, 100),
     }
 
-@app.route('/submit', methods=['POST'])
-def submit():
-    if request.method == 'POST':
-        # Extract form data
-        patient_id = request.form.get('patientid')
-        patient_name = request.form.get('patientname')
-        patient_age = request.form.get('patientage')
-        gender = request.form.get('gender')
+    # Append the data entry to the generated_data list
+    generated_data.append(data_entry)
 
-        # Process the data and return a response
-        response_data = {
-            "patientId": patient_id,
-            "patientName": patient_name,
-            "patientAge": patient_age,
-            "gender": gender,
-            "data": get_random_data(),
-        }
+    # Limit the data entries to a maximum of 10
+    if len(generated_data) > 10:
+        generated_data.pop(0)  # Remove the oldest entry if there are more than 10
 
-        return jsonify(response_data)
+    return jsonify(data_entry)
 
 if __name__ == '__main__':
     app.run(debug=True)
