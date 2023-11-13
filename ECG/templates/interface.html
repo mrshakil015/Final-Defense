@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ECG Monitoring System</title>
+    <!-- bootstrap 5 css -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl" crossorigin="anonymous"/>
+    <!-- BOX ICONS CSS-->
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css" rel="stylesheet"/>
+    <!-- custom css -->
+    <link rel="stylesheet" href="../static/style.css"/>
+</head>
+<body>
+<div class="side-navbar active-nav d-flex flex-wrap flex-column" id="sidebar">
+    <ul class="nav flex-column text-white w-100">
+        <a href="#" style="background-color: #00212B;" class="nav-link h3 text-white">
+            ECG Monitoring System
+        </a>
+        <li href="#" class="nav-link">
+            <i class="bx bxs-dashboard"></i>
+            <span class="mx-2">Home</span>
+        </li>
+    </ul>
+    <div class="nav-link" style="background-color: #00212B; margin-top:10px">
+        <h4 class="text-white">Patient Details</h4>
+    </div>
+    <form class="nav-link" id="patient-form" method="POST">
+        <div class="mb-3">
+            <input type="number" class="form-control" id="patientid" name="patientid" placeholder="Enter the ID No"
+                   required>
+        </div>
+        <div class="mb-3">
+            <input type="text" class="form-control" id="patientname" name="patientname"
+                   placeholder="Enter the Patient Name" required>
+        </div>
+        <div class="mb-3">
+            <input type="number" class="form-control" id="patientage" name="patientage"
+                   placeholder="Enter the Patient Age" required>
+        </div>
+        <div class="mb-3">
+            <select class="form-select" id="gender" name="gender" required>
+                <option value="" disabled selected>Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+            </select>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <button type="button" id="startbtn" class="btn btn-success">
+                    <i class="bx bx-play-circle"></i> Start
+                </button>
+            </div>
+            <div class="col-6">
+                <button type="button" id="stopbtn" class="btn btn-danger">
+                    <i class="bx bx-stop-circle"></i> Stop
+                </button>
+            </div>
+
+            <div class="col-6">
+                <button type="button" id="savebtn" class="btn btn-info">
+                    <i class="bx bx-save"></i> Save
+                </button>
+            </div>
+            <div class="col-6">
+                <button type="button" id="clearbtn" class="btn btn-warning">
+                    <i class="bx bx-x-circle"></i> Clear
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="p-1 my-container active-cont p-2">
+    <div class="row analysis">
+        <div class="col-lg-7 col-xl-7 col-sm-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Heart Signal</h3>
+                </div>
+                <div class="card-body">
+                    <div>
+                        <canvas id="myChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5 col-xl-5 col-sm-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Predicted Disease</h3>
+                </div>
+                <div class="card-body">
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="card finaldatatable">
+        <div class="card-header">
+            <h3>Final Data</h3>
+        </div>
+        <div class="card-body">
+            <table id="finaldata" class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>P</th>
+                        <th>Q</th>
+                        <th>R</th>
+                        <th>S</th>
+                        <th>T</th>
+                        <th>PR</th>
+                        <th>QRS</th>
+                        <th>RR</th>
+                        <th>QT</th>
+                        <th>QTc</th>
+                    </tr>
+                </thead>
+                <tbody id="final-data"></tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card collecteddatatable">
+        <div class="card-header">
+            <h3>Collected Data</h3>
+        </div>
+        <div class="card-body">
+            <table id="collecteddata" class="table">
+                <thead>
+                    <tr>
+                        <th>P</th>
+                        <th>Q</th>
+                        <th>R</th>
+                        <th>S</th>
+                        <th>T</th>
+                        <th>PR</th>
+                        <th>QRS</th>
+                        <th>RR</th>
+                        <th>QT</th>
+                        <th>QTc</th>
+                    </tr>
+                </thead>
+                <tbody id="collecteddata-body">
+                    
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript to handle form submission and display data -->
+<script>
+    document.getElementById('startbtn').addEventListener('click', function () {
+        let count = 0;
+
+        function generateAndDisplayData() {
+            // Check if we've generated and displayed 10 data entries
+            if (count >= 10) {
+                return;  // Stop generating after 10 entries
+            }
+
+            // Send a POST request to start data generation
+            fetch('/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Update the table with the received data
+                const tableBody = document.getElementById('collecteddata-body');
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${data.P}</td>
+                    <td>${data.Q}</td>
+                    <td>${data.R}</td>
+                    <td>${data.S}</td>
+                    <td>${data.T}</td>
+                    <td>${data.PR}</td>
+                    <td>${data.QRS}</td>
+                    <td>${data.RR}</td>
+                    <td>${data.QT}</td>
+                    <td>${data.QTc}</td>
+                `;
+                tableBody.appendChild(newRow);
+
+                count++;  // Increment the count
+
+                // Generate the next data entry
+                generateAndDisplayData();
+            });
+        }
+
+        // Start generating data entries
+        generateAndDisplayData();
+    });
+
+    document.getElementById('savebtn').addEventListener('click', function () {
+        // Capture the form data
+        const patientId = document.getElementById('patientid').value;
+        const patientName = document.getElementById('patientname').value;
+        const patientAge = document.getElementById('patientage').value;
+        const gender = document.getElementById('gender').value;
+
+        // Create a new row for the "finaldatatable"
+        const tableBody = document.getElementById('final-data');
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>${patientId}</td>
+            <td>${patientName}</td>
+            <td>${patientAge}</td>
+            <td>${gender}</td>
+            <td id="avgP"></td>
+            <td id="avgQ"></td>
+            <td id="avgR"></td>
+            <td id="avgS"></td>
+            <td id="avgT"></td>
+            <td id="avgPR"></td>
+            <td id="avgQRS"></td>
+            <td id="avgRR"></td>
+            <td id="avgQT"></td>
+            <td id="avgQTc"></td>
+        `;
+
+        // Append the new row to the "finaldatatable"
+        tableBody.appendChild(newRow);
+
+        // Clear the form fields
+        document.getElementById('patientid').value = '';
+        document.getElementById('patientname').value = '';
+        document.getElementById('patientage').value = '';
+        document.getElementById('gender').value = '';
+
+        // Calculate the average values from the collecteddatatable table
+        const collectedDataRows = document.getElementById('collecteddata').getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        const avgValues = {
+            P: 0,
+            Q: 0,
+            R: 0,
+            S: 0,
+            T: 0,
+            PR: 0,
+            QRS: 0,
+            RR: 0,
+            QT: 0,
+            QTc: 0,
+        };
+
+        // Calculate the sum of values from the collected data table
+        for (let i = 0; i < collectedDataRows.length; i++) {
+            const cells = collectedDataRows[i].getElementsByTagName('td');
+            for (let j = 0; j < cells.length; j++) {
+                const key = cells[j].getAttribute('data-key'); // Get the corresponding key for the data
+                if (avgValues[key] !== undefined) {
+                    avgValues[key] += parseFloat(cells[j].textContent);
+                }
+            }
+        }
+
+        // Calculate the averages
+        const numCollectedData = collectedDataRows.length;
+        for (const key in avgValues) {
+            if (avgValues[key] !== undefined) {
+                avgValues[key] /= numCollectedData;
+                newRow.querySelector(`#avg${key}`).textContent = avgValues[key].toFixed(2);
+            }
+        }
+    });
+    document.getElementById('clearbtn').addEventListener('click', function () {
+        // Clear the "collecteddata" table
+        const collectedDataTable = document.getElementById('collecteddata-body');
+        collectedDataTable.innerHTML = '';
+
+        // Clear the "final-data" table
+        const finalDataTable = document.getElementById('final-data');
+        finalDataTable.innerHTML = '';
+    });
+
+    // Disable buttons initially
+    const startButton = document.getElementById('startbtn');
+    const stopButton = document.getElementById('stopbtn');
+    const saveButton = document.getElementById('savebtn');
+    const clearButton = document.getElementById('clearbtn');
+
+    startButton.disabled = true;
+    stopButton.disabled = true;
+    saveButton.disabled = true;
+    clearButton.disabled = true;
+
+    // Add an event listener to the form for input validation
+    const patientForm = document.getElementById('patient-form');
+    patientForm.addEventListener('input', function () {
+        const patientId = document.getElementById('patientid').value;
+        const patientName = document.getElementById('patientname').value;
+        const patientAge = document.getElementById('patientage').value;
+        const gender = document.getElementById('gender').value;
+
+        const isFormFilled = patientId && patientName && patientAge && gender !== "";
+
+        // Enable buttons if the form is correctly filled, disable otherwise
+        startButton.disabled = !isFormFilled;
+        stopButton.disabled = !isFormFilled;
+        saveButton.disabled = !isFormFilled;
+        clearButton.disabled = !isFormFilled;
+    });
+
+</script>
+
+
+
+
+<!-- bootstrap js -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-b5kHyXgcpbZJO/tY9Ul7kGkf1S0CWuKcCD38l8YkeH8z8QjE0GmW1gYU5S9FOnJ0"
+        crossorigin="anonymous"></script>
+</body>
+</html>
