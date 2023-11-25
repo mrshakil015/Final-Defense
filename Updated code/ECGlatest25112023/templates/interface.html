@@ -179,6 +179,14 @@
         const patientName = document.getElementById('patientname').value;
         const patientAge = document.getElementById('patientage').value;
         const gender = document.getElementById('gender').value;
+
+	const patientData = {
+		patientId: patientId,
+		patientName: patientName,
+		patientAge: patientAge,
+		gender: gender
+		};
+
         function generateAndDisplayData() {
             // Check if we've generated and displayed 10 data entries
             if (count >= iteration ) {
@@ -225,6 +233,7 @@
                 headers: {
                     'Content-Type': 'application/json',
                 },
+		body: JSON.stringify(patientData)
             })
             .then(response => response.json())
             .then(data => {

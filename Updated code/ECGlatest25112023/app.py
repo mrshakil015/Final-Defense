@@ -107,6 +107,12 @@ def index():
 
 @app.route('/start', methods=['POST'])
 def start_data_generation():
+    patient_info = request.json
+    patient_id = patient_info['patientId']
+    patient_name = patient_info['patientName']
+    patient_age = patient_info['patientAge']
+    gender = patient_info['gender']
+    print("Patient Id is: ",patient_id)
     dcount = 1
     dcount = dcount + len(generated_data1)
     ecgmood = 4
@@ -214,6 +220,13 @@ def start_data_generation():
             'QT': totalQT,
             'QTc': totalQTC,
         }
+        
+        patient_data = {
+            'Patient ID': patient_id,
+            'Name': patient_name,
+            'Age': patient_age,
+            'Gender': gender
+            }
         print("Data entry1:", sheet_data)
         
 
@@ -241,10 +254,11 @@ def start_data_generation():
             sheet = gc.open_by_url(sheet_url).worksheet(sheet_name)
             
             average_data = {key: value /4 for key, value in sheet_data.items()}
+            combined_data = {**patient_data, **average_data }
             print("Average data: ", average_data)
 
             # Extract values from the dictionary and prepare for update
-            values = [average_data[key] for key in ['P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT', 'QTc']]
+            values = [combined_data[key] for key in ['Patient ID','Name','Age','Gender','P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT', 'QTc']]
 
             # Append the values as a new row
             sheet.append_row(values)
