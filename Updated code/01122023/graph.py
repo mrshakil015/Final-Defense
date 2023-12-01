@@ -2,14 +2,13 @@ import matplotlib.pyplot as plt
 
 # Provided signal_value points
 signal_value = {
-    'P': [44, 47, 43,0],
-    'Q': [32, 34, 31,0],
-    'R': [80, 86, 78,0],
-    'S': [28, 30, 27,0],
-    'T': [40, 43, 39,0]
+    'P': [44, 47, 0,43,50,46],
+    'Q': [32, 34, 0,31,35,33],
+    'R': [80, 86, 0,78,90,84],
+    'S': [28, 30, 0,27,34,32],
+    'T': [40, 43, 0,39,46,43]
 }
 
-print("Type of: ", type(signal_value))
 # Define the sequence of the waveform
 sequence = ['P', 'Q', 'R', 'S', 'T']
 
@@ -37,13 +36,15 @@ plt.figure(figsize=(8, 4))
 # Plotting the line connecting the points
 plt.plot(x, continuous_sequence, linestyle='-', color='red', zorder=1)
 
-# Plotting each point with its respective color and circle marker in front of the curve
+# Plotting each point with its respective color and circle marker in front of the curve (if value != 0)
 for i, param in enumerate(sequence):
     color = color_map[param]
     for j in range(len(signal_value[param])):
-        plt.scatter(i + j * len(sequence), signal_value[param][j], color=color, marker='o', zorder=2)
-        # Adding text to the markers
-        plt.text(i + j * len(sequence), signal_value[param][j], param, color='black', fontsize=10, ha='center', va='bottom')
+        value = signal_value[param][j]
+        if value != 0:
+            plt.scatter(i + j * len(sequence), value, color=color, marker='o', zorder=2)
+            # Adding text to the markers
+            plt.text(i + j * len(sequence), value, param, color='black', fontsize=10, ha='center', va='bottom')
 
 plt.title('ECG Heart Signal')
 plt.xlabel('Time')
