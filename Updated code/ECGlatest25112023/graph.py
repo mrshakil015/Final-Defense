@@ -1,39 +1,52 @@
 import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-import matplotlib.animation as animation
-from datetime import datetime
 
-fig = plt.figure()
-rect = fig.patch
-rect.set_facecolor('#0079E7')
-timeCS = list()
-def animate(i):
-    ftemp = 'ecg.csv'
-    fh = open(ftemp)
-    ecg = list()
-    timeCS = list()
-    for line in fh:
-        pieces = line.split(',')
-        degree = pieces[0]
-        timeB=  pieces[1]
-        timeA= timeB[:8]
-            #print timeA
-        time_string = datetime.strptime(timeA,'%H:%M:%S')
-        #print time_string
-        try:
-            ecg.append(float(degree))
-            timeCS.append(time_string)
-        except:
-            print ("dont know")
-        
+# Provided data points
+data = {
+    'P': [44, 47, 43],
+    'Q': [32, 34, 31],
+    'R': [80, 86, 78],
+    'S': [28, 30, 27],
+    'T': [40, 43, 39]
+}
 
-        ax1 = fig.add_subplot(1,1,1)
-        ax1.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M:%S'))
-        ax1.clear()
-        ax1.plot(timeCS,ecg, 'c', linewidth = 0.5)
-        plt.title('ECG')
-        plt.xlabel('Time')
-        
-ani = animation.FuncAnimation(fig, animate, interval = 6000)   
+print("Type of: ", type(data))
+# Define the sequence of the waveform
+sequence = ['P', 'Q', 'R', 'S', 'T']
+
+# Create a list to store the continuous sequence of points
+continuous_sequence = []
+
+# Mapping colors to parameters
+color_map = {
+    'P': 'cyan',
+    'Q': 'orange',
+    'R': 'green',
+    'S': 'purple',
+    'T': 'blue'
+}
+
+for i in range(len(data['P'])):
+    for param in sequence:
+        continuous_sequence.append(data[param][i])
+
+# Generating x values for the waveform
+x = list(range(len(continuous_sequence)))
+
+plt.figure(figsize=(8, 4))
+
+# Plotting the line connecting the points
+plt.plot(x, continuous_sequence, linestyle='-', color='red', zorder=1)
+
+# Plotting each point with its respective color and circle marker in front of the curve
+for i, param in enumerate(sequence):
+    color = color_map[param]
+    for j in range(len(data[param])):
+        plt.scatter(i + j * len(sequence), data[param][j], color=color, marker='o', zorder=2)
+        # Adding text to the markers
+        plt.text(i + j * len(sequence), data[param][j], param, color='black', fontsize=10, ha='center', va='bottom')
+
+plt.title('ECG Heart Signal')
+plt.xlabel('Time')
+plt.ylabel('Amplitude')
+plt.grid(True)
 plt.show()
-# plt.savefig("ecg.png")

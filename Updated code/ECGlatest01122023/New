@@ -97,7 +97,7 @@ app = Flask(__name__)
 generated_data = []
 generated_data1 = []
 prevR=0
-iteration = 0
+pass_count = 0
 function_active = True
 
 
@@ -110,10 +110,10 @@ def start_data_generation():
     dcount = 1
     dcount = dcount + len(generated_data1)
     ecgmood = 4
-    global function_active, iteration, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
+    global function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
     
-    if function_active:
-        print("prevR: ", prevR)
+
+    if pass_count <4:
         if GPIO.input(lo_P1) == 0 and GPIO.input(lo_N1) == 0:
             ecg1 = read(0)
             ecg1 = (int)(ecg1 * 4.01)
@@ -147,19 +147,26 @@ def start_data_generation():
             totalP = totalP+p
             print("Total P: ",totalP)
             print("Only P: ",p)
+            
             q = int(rowData * 0.8)
-            totalP = totalP+q
+            totalQ = totalP+q
+            
             r = int(rowData * 2.0)
             totalR = totalR+r
+            
             s = int(rowData * 0.7)
             totalS = totalS+s
             t = int(rowData * 1.0)
+            
             totalT = totalT+t
             rr = round(((prevR + r) / 300),2)
+            
             totalRR = totalRR+rr
             pR = round(((r - p) / 300),2)
+            
             totalPR = totalPR+pR
             qrs = round(abs(((s - q + 0.1) / 100)),2)
+            
             totalQRS = totalQRS+qrs
             
             qt = round((((t + rr * 0.13) - q + 5) / 50),2)
@@ -196,7 +203,7 @@ def start_data_generation():
         }
         
         
-    
+
         # Authentication and authorization
         scope = ["https://www.googleapis.com/auth/spreadsheets"]
         credentials = ServiceAccountCredentials.from_json_keyfile_name("keys.json", scope)
@@ -219,15 +226,14 @@ def start_data_generation():
         generated_data.append(data_entry)
         previous = r
     #     print ("know")
-        iteration += 1
-        print ('Iteration = ', iteration)
-        if iteration>=4:
-            print("function stp")
-            function_active = False
-            return jsonify(data_entry)
-            
+        pass_count+=1
+
         return jsonify(data_entry)
         print("Last return")
+    else:
+        print("Last return2")
+        pass_count=0
+        return None
 
 
 if __name__ == '__main__':

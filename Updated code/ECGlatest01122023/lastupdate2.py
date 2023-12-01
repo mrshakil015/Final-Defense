@@ -1,0 +1,252 @@
+from flask import Flask, render_template, request, jsonify
+import random
+import math
+import smbus
+import RPi.GPIO as GPIO
+import time
+import csv
+import sys
+import os
+from subprocess import call
+import gspread
+from oauth2client.service_account import ServiceAccountCredentials
+
+
+lo_P1 = 4
+lo_N1 = 14
+ecg1 = 0
+
+lo_P2 = 17
+lo_N2 = 18
+ecg2 = 0
+
+lo_P3 = 22
+lo_N3 = 23
+ecg3 = 0
+
+lo_P4 = 9
+lo_N4 = 25
+ecg4 = 0
+
+ecg_Av = 0
+previous = 0
+
+
+
+#initial total value
+totalP = 0
+totalQ = 0
+totalR = 0
+totalS = 0
+totalT = 0
+totalRR = 0
+totalPR = 0
+totalQRS = 0
+totalQT = 0
+totalQTC = 0
+
+# for RPI version 1, use "bus = smbus.SMBus(0)"
+bus = smbus.SMBus(1)
+
+#check your PCF8591 address by type in 'sudo i2cdetect -y -1' in terminal.
+def setup(Addr):
+    global address
+    address = Addr
+
+def read(chn): #channel
+    if chn == 0:
+        bus.write_byte(address,0x40)
+        bus.read_byte(address) # dummy read to start conversion
+        print("chnn 0")
+        return bus.read_byte(address)
+    if chn == 1:
+        bus.write_byte(address,0x41)
+        bus.read_byte(address) # dummy read to start conversion
+        print("chnn 1")
+        return bus.read_byte(address)
+    if chn == 2:
+        bus.write_byte(address,0x42)
+        bus.read_byte(address) # dummy read to start conversion
+        print("chnn 2")
+        return bus.read_byte(address)
+    if chn == 3:
+        bus.write_byte(address,0x43)
+        bus.read_byte(address) # dummy read to start conversion
+        print("chnn 3")
+        return bus.read_byte(address)
+
+
+if __name__ == "__main__":
+    setup(0x48)
+
+# Setup GPIO
+GPIO.setwarnings(False)
+GPIO.setmode(GPIO.BCM)
+GPIO.setup(lo_P1, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_N1, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_P2, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_N2, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_P3, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_N3, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_P4, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+GPIO.setup(lo_N4, GPIO.IN, pull_up_down=GPIO.PUD_DOWN)
+
+app = Flask(__name__)
+
+# Sample data structure to store generated data
+generated_data = []
+generated_data1 = []
+prevR=0
+pass_count = 0
+function_active = True
+data_entry1= {}
+
+@app.route('/')
+def index():
+    return render_template('interface.html')
+
+@app.route('/start', methods=['POST'])
+def start_data_generation():
+    dcount = 1
+    dcount = dcount + len(generated_data1)
+    ecgmood = 4
+    global data_entry1,function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
+    
+
+    if pass_count <4:
+        if GPIO.input(lo_P1) == 0 and GPIO.input(lo_N1) == 0:
+            ecg1 = read(0)
+            ecg1 = (int)(ecg1 * 4.01)
+            print ('AIN0 = ', ecg1)
+        else:
+            ecg1 = 0
+        if GPIO.input(lo_P2) == 0 and GPIO.input(lo_N2) == 0:
+            ecg2 = read(1)
+            ecg2 = (int)(ecg2 * 4.01)
+            print ('AIN1 = ', ecg2)
+        else:
+            ecg2 = 0
+        if GPIO.input(lo_P3) == 0 and GPIO.input(lo_N3) == 0:
+            ecg3 = read(2)
+            ecg3 = (int)(ecg3 * 4.01)
+            print ('AIN2 = ', ecg3)
+        else:
+            ecg3 = 0
+        if GPIO.input(lo_P4) == 0 and GPIO.input(lo_N4) == 0:
+            ecg4 = read(3)
+            ecg4 = (int)(ecg4 * 4.01)
+            print ('AIN3 = ', ecg4)
+        else:
+            ecg4 = 0
+            print ('AIN = ', ecg4)
+        if ecgmood >= 1:
+            ecg_Av = (int)((ecg1 + ecg2 + ecg3 + ecg4) / ecgmood)
+            print ('ecg_Av = ', ecg_Av)
+            rowData = ecg_Av / 7
+            p = int(rowData * 1.1)
+            totalP = totalP+p
+            print("Total P: ",totalP)
+            print("Only P: ",p)
+            
+            q = int(rowData * 0.8)
+            totalQ = totalP+q
+            
+            r = int(rowData * 2.0)
+            totalR = totalR+r
+            
+            s = int(rowData * 0.7)
+            totalS = totalS+s
+            t = int(rowData * 1.0)
+            
+            totalT = totalT+t
+            rr = round(((prevR + r) / 300),2)
+            
+            totalRR = totalRR+rr
+            pR = round(((r - p) / 300),2)
+            
+            totalPR = totalPR+pR
+            qrs = round(abs(((s - q + 0.1) / 100)),2)
+            
+            totalQRS = totalQRS+qrs
+            
+            qt = round((((t + rr * 0.13) - q + 5) / 50),2)
+            print("rr: ", rr, prevR)
+            totalQT = totalQT + qt
+            
+            #qtc = round((qt / (100 * math.sqrt(pR)) * 100))
+            prevR=r
+            if pR != 0:
+                qtc = round((qt / (100 * math.sqrt(pR)) * 100),2)
+                totalQTC +=qtc
+            else:
+                qtc = 0
+            
+            print ('all data entry = ',rr,   pR,  qtc, qt)
+        else:
+            ecg_Av = 0
+        
+    #     print ('AIN2 = ')
+        # Generate random data
+        
+        data_entry = {
+    #         dcount = dcount + 1
+            'P': p,
+            'Q': q,
+            'R': r,
+            'S': s,
+            'T': t,
+            'RR': rr,
+            'PR': pR,
+            'QRS': qrs,
+            'QT': qt,
+            'QTc': qtc,
+        }
+        data_entry1 = {
+    #         dcount = dcount + 1
+            'P': 0,
+            'Q': 0,
+            'R': 0,
+            'S': 0,
+            'T': 0,
+            'RR': 0,
+            'PR': 0,
+            'QRS': 0,
+            'QT': 0,
+            'QTc': 0,
+        }
+        
+
+        # Authentication and authorization
+        scope = ["https://www.googleapis.com/auth/spreadsheets"]
+        credentials = ServiceAccountCredentials.from_json_keyfile_name("keys.json", scope)
+        gc = gspread.authorize(credentials)
+
+        # Spreadsheet information
+        sheet_id = "1tFyVri61di5JBs5icIPlG9pRSjcNDEm4XwNl6YrVBMU"
+        sheet_name = "Sheet1"
+
+        sheet_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+        sheet = gc.open_by_url(sheet_url).worksheet(sheet_name)
+
+        # Extract values from the dictionary and prepare for update
+        values = [data_entry[key] for key in ['P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT', 'QTc']]
+
+        # Append the values as a new row
+        sheet.append_row(values)
+
+        # Append the data entry to the generated_data list
+        generated_data.append(data_entry)
+        previous = r
+    #     print ("know")
+        pass_count+=1
+        print("Pass count: ", pass_count)
+        return jsonify(data_entry)
+        
+    else:
+        print("Last return2")
+        pass_count=0
+        return jsonify(data_entry1)
+
+
+if __name__ == '__main__':
+    app.run(debug=0)
