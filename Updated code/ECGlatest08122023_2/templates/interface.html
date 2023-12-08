@@ -192,14 +192,14 @@
 			count = 0;
 			startButton.disabled = false;
         // Construct the image filename based on ID and name
-        const imageName = `${patientId}_${patientName}.png`;
+        const imageName = `${patientId}-${patientName}.png`;
 console.log("Image: ",imageName);
 
         // Get the image element
         const patientImage = document.getElementById('patientImage');
 
         // Set the image source
-        patientImage.src = `../static/${imageName}`;
+        patientImage.src = `../static/ecgsignal/${imageName}`;
 
                     // Display the accumulated totals in the final data table
                     totalP = (totalP / iteration).toFixed(2);

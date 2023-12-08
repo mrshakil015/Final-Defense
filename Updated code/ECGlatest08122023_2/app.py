@@ -110,10 +110,10 @@ csv_data = {
 }
 prevR=0
 pass_count = 0
-iteration = 10
+iteration = 20
 function_active = True
 data_entry1= {}
-
+W1=W2=W3=W4=W5=0
 signal_value = {
     'P': [],
     'Q': [],
@@ -164,8 +164,10 @@ def generate_ecg_signal(signal_value, patient_id, patient_name):
     plt.ylabel('Amplitude')
     plt.grid(True)
     
+
     # Save the image with patient ID and name
-    image_name = f"static/{patient_id}_{patient_name}.png"
+    image_file_name = f"{patient_id}-{patient_name}.png"
+    image_name = os.path.join('static','ecgsignal', image_file_name)
     plt.savefig(image_name)
     plt.close()  # Close the plot to free memory
     return image_name  # Return the image name for reference
@@ -211,7 +213,8 @@ def start_data_generation():
     dcount = 1
     dcount = dcount + len(generated_data1)
     ecgmood = 4
-    global data_entry1,function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
+    
+    global data_entry1,W1,W2,W3,W4,W5,function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
     
 
     if function_active:
@@ -275,6 +278,19 @@ def start_data_generation():
             totalQT = totalQT + qt
             
             #qtc = round((qt / (100 * math.sqrt(pR)) * 100))
+            #Store w value
+            if pass_count >=0 and pass_count <4:
+                W1 = W1 + r
+                print("it work: ", W1)
+            elif pass_count >=4 and pass_count <8:
+                W2 = W2 + r
+            elif pass_count >=8 and pass_count <12:
+                W3 = W3 + r
+            elif pass_count >=12 and pass_count <16:
+                W4 = W4 + r
+            elif pass_count >=16 and pass_count <20:
+                W5 = W5 + r
+
             prevR=r
             if pR != 0:
                 qtc = round((qt / (100 * math.sqrt(pR)) * 100),2)
@@ -341,8 +357,6 @@ def start_data_generation():
         signal_value['S'].append(s)
         signal_value['T'].append(t)
         
-
-        
         # Append the data entry to the generated_data list
         generated_data.append(data_entry)
         previous = r
@@ -353,6 +367,9 @@ def start_data_generation():
         
         if pass_count ==iteration:
             print("Stoped")
+            print("W1 value: ", W1)
+            print("W2 value: ", W2)
+            print("W3 value: ", W3)
             function_active = False
             pass_count=0
             image_path = generate_ecg_signal(signal_value, patient_id, patient_name)
@@ -371,17 +388,18 @@ def start_data_generation():
             sheet = gc.open_by_url(sheet_url).worksheet(sheet_name)
             
             average_data = {key: value /iteration for key, value in sheet_data.items()}
-            combined_data = {**patient_data, **average_data }
+            combined_data = {**patient_data, **average_data,"W1":W1,"W2":W2,"W3":W3,"W4":W4,"W5":W5 }
             print("Average data: ", average_data)
 
             # Extract values from the dictionary and prepare for update
-            values = [combined_data[key] for key in ['Patient ID','Name','Age','Gender','P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT', 'QTc']]
+            values = [combined_data[key] for key in ['Patient ID','Name','Age','Gender','P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT', 'QTc','W1','W2','W3','W4','W5']]
 
             # Append the values as a new row
             sheet.append_row(values)
+            W1=W2=W3=W4=W5=0
             #Store sheet data on the csv
             
-            data_file_name = f"{patient_id}_{patient_name}.csv"
+            data_file_name = f"{patient_id}-{patient_name}.csv"
             csv_file_path = os.path.join('static','data', data_file_name)
             
             with open(csv_file_path, 'w',newline='') as csvfile:
