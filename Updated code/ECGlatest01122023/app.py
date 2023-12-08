@@ -100,6 +100,7 @@ prevR=0
 pass_count = 0
 function_active = True
 data_entry1= {}
+iteration = 10
 
 signal_value = {
     'P': [],
@@ -286,7 +287,7 @@ def start_data_generation():
     #     print ("know")
         pass_count+=1
         
-        if pass_count >=4:
+        if pass_count >=iteration:
             print("Stoped")
             function_active = False
             pass_count=0
@@ -304,7 +305,7 @@ def start_data_generation():
             sheet_url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
             sheet = gc.open_by_url(sheet_url).worksheet(sheet_name)
             
-            average_data = {key: value /4 for key, value in sheet_data.items()}
+            average_data = {key: value /iteration for key, value in sheet_data.items()}
             combined_data = {**patient_data, **average_data }
             print("Average data: ", average_data)
 
