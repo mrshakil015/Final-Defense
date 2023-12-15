@@ -42,9 +42,9 @@ for i, param in enumerate(sequence):
     for j in range(len(signal_value[param])):
         value = signal_value[param][j]
         if value != 0:
-            plt.scatter(i + j * len(sequence), value, color=color, marker='o', zorder=2)
+            # plt.scatter(i + j * len(sequence), value, color=color, marker='o', zorder=2)
             # Adding text to the markers
-            plt.text(i + j * len(sequence), value, param, color='black', fontsize=10, ha='center', va='bottom')
+            plt.text(i + j * len(sequence), value, param, color='black', fontsize=10, ha='center', va='bottom',zorder=2)
 
 plt.title('ECG Heart Signal')
 plt.xlabel('Time')
