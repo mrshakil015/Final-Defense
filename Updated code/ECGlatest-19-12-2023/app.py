@@ -10,6 +10,7 @@ import os
 from subprocess import call
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
+import matplotlib.pyplot as plt
 
 
 lo_P1 = 4
@@ -147,7 +148,7 @@ def fetch_data_from_google_sheets(sheet_id, sheet_name):
         return f"An error occured: {str(e)}"
 
 
-import matplotlib.pyplot as plt
+
 # Signal Generation Logic
 def generate_ecg_signal(signal_value, patient_id, patient_name, patient_age):
     new_signal = {}
@@ -308,8 +309,7 @@ def start_data_generation():
             ecg_Av = (int)((ecg1 + ecg2 + ecg3 + ecg4) / ecgmood)
             #print ('ecg_Av = ', ecg_Av)
             rowData = ecg_Av / 7
-            p = int(rowData * 1.06)
-            #print("Only P: ",p)
+            p = int(rowData * 1.1)
             q = int(rowData * 0.8)
             r = int(rowData * 2.0)
             s = int(rowData * 0.7)
