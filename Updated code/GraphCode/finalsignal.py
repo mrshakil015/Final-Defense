@@ -1,15 +1,20 @@
 import matplotlib.pyplot as plt
 
-patient_id = 2001
-patient_name = 'Md Shakil'
-patient_age = 24
+patient_id = 20
+patient_name = 'Md Hannan'
+patient_age = 27
 
 signal_value = {
-    'P': [49, 49, 49, 49, 49, 49, 49, 49, 49, 54, 51, 51, 51, 52, 53, 53, 49, 49, 49, 50],
-    'Q': [38, 38, 38, 38, 38, 38, 38, 38, 38, 41, 39, 40, 40, 40, 41, 41, 38, 38, 38, 38],
-    'R': [96, 96, 96, 96, 95, 95, 96, 95, 96, 104, 99, 100, 100, 102, 104, 103, 96, 96, 96, 97],
-    'S': [33, 33, 33, 33, 33, 33, 33, 33, 33, 36, 34, 35, 35, 35, 36, 36, 33, 33, 33, 33],
-    'T': [48, 48, 48, 48, 47, 47, 48, 47, 48, 52, 49, 50, 50, 51, 52, 51, 48, 48, 48, 48],
+    'P': [50, 50, 49, 49, 50, 49, 50, 50, 49, 50, 50,49, 50, 50, 49, 49, 49, 49, 49, 49],
+    'Q': [39, 38, 38, 38, 39, 38, 39, 39, 38, 39, 39,38, 39, 39, 38, 38, 38, 38, 38, 38],
+    'R': [98, 97, 95, 96, 98, 96, 98, 98, 96, 97, 98,96, 98, 97, 95, 95, 95, 95, 96, 95],
+    'S': [34, 33, 33, 33, 34, 33, 34, 34, 33, 34, 34,33, 34, 34, 33, 33, 33, 33, 33, 33],
+    'T': [49, 48, 47, 48, 49, 48, 49, 49, 48, 48, 49,48, 49, 48, 47, 47, 47, 47, 48, 47],
+    # 'P': [50, ],
+    # 'Q': [38, ],
+    # 'R': [97,],
+    # 'S': [33, ],
+    # 'T': [48, ],
 }
 new_signal = {}
 
@@ -67,8 +72,8 @@ for i, param in enumerate(sequence):
                 plt.text(i + j * len(sequence), value, param, color='black', fontsize=10, ha='center', va='bottom')
 
 plt.title(f'ECG Heart Signal\n Patient ID: {patient_id}, Name: {patient_name}, Age: {patient_age}')
-plt.xlabel('Time')
-plt.ylabel('Amplitude')
+plt.xlabel('Time (s)')
+plt.ylabel('Amplitude (mV)')
 plt.grid(True)
 plt.show()
 
