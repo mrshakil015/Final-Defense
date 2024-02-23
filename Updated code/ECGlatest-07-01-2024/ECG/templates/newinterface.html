@@ -247,6 +247,7 @@ overflow-y: auto;
         let totalQRS = 0;
         let totalRR = 0;
         let totalQT = 0;
+        let totalST = 0;
         let totalQTc = 0;
         let iteration = 20;
 
@@ -294,6 +295,7 @@ console.log("Image: ",imageName);
                     totalPR = (totalPR / iteration).toFixed(2);
                     totalQRS = (totalQRS / iteration).toFixed(2);
                     totalQT = (totalQT / iteration).toFixed(2);
+                    totalST = (totalST / iteration).toFixed(2);
                     totalQTc = (totalQTc / iteration).toFixed(2);
                     const tableBody = document.getElementById('final-data');
                     const newRow = document.createElement('tr');
@@ -311,6 +313,7 @@ console.log("Image: ",imageName);
                 <td>${totalPR}</td>
                 <td>${totalQRS}</td>
                 <td>${totalQT}</td>
+                <td>${totalST}</td>
                 <td>${totalQTc}</td>
         `;
 
