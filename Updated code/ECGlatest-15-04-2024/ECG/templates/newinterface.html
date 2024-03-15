@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ECG Monitoring System</title>
+    <!-- bootstrap 5 css -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl" crossorigin="anonymous" />
+    <!-- BOX ICONS CSS-->
+    <link href="https://cdn.jsdelivr.net/npm/boxicons@2.0.5/css/boxicons.min.css" rel="stylesheet" />
+    <!-- custom css -->
+    <link rel="stylesheet" href="../static/style.css" />
+<style>
+.scrollable-body{
+overflow-y: auto;
+}
+
+</style>
+</head>
+
+<body>
+    <div class="side-navbar active-nav d-flex flex-wrap flex-column" id="sidebar">
+        <ul class="nav flex-column text-white w-100">
+            <a href="#" style="background-color: #00212B;" class="nav-link h3 text-white">
+                ECG Monitoring System
+            </a>
+            <li href="#" class="nav-link">
+               
+                <button type="button" class="btn btn-info" data-bs-toggle="modal" data-bs-target="#viewDataModal">
+                    View ECG Data
+                </button>
+            </li>
+            
+        </ul>
+        <div class="nav-link" style="background-color: #00212B; margin-top:10px">
+            <h4 class="text-white">Patient Details</h4>
+        </div>
+        <form class="nav-link" id="patient-form" method="POST">
+            <div class="mb-3">
+                <input type="number" class="form-control" id="patientid" name="patientid" placeholder="Enter the ID No"
+                    required>
+            </div>
+            <div class="mb-3">
+                <input type="text" class="form-control" id="patientname" name="patientname"
+                    placeholder="Enter the Patient Name" required>
+            </div>
+            <div class="mb-3">
+                <input type="number" class="form-control" id="patientage" name="patientage"
+                    placeholder="Enter the Patient Age" required>
+            </div>
+            <div class="mb-3">
+                <select class="form-select" id="gender" name="gender" required>
+                    <option value="" disabled selected>Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <button type="button" id="startbtn" class="btn btn-success">
+                        <i class="bx bx-play-circle"></i> Start
+                    </button>
+                </div>
+                <div class="col-6">
+                    <button type="button" id="clearbtn" class="btn btn-warning">
+                        <i class="bx bx-x-circle"></i> Clear
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+<!-- Button trigger modal -->
+  <!-- Modal -->
+  <div class="modal fade" id="viewDataModal" tabindex="-1" aria-labelledby="viewDataModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="viewDataModalLabel">ECG Monitoring System Data</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="max-height: 600px; overflow-y: auto;">
+	  <div class="overflow-hidden card table-nowrap table-card">
+            <div class="table-responsive">
+                <table class="table mb-0 table-bordered" >
+                    <thead class="small text-uppercase bg-body text-muted">
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>P</th>
+                            <th>Q</th>
+                            <th>R</th>
+                            <th>S</th>
+                            <th>T</th>
+                            <th>RR</th>
+                            <th>PR</th>
+                            <th>QRS</th>
+                            <th>QT</th>
+                            <th>ST</th>
+                            <th>QTC</th>
+                            <th>W1</th>
+                            <th>W2</th>
+                            <th>W3</th>
+                            <th>W4</th>
+                            <th>W5</th>
+			    <th>W1R</th>
+                            <th>W2R</th>
+                            <th>W3R</th>
+                            <th>W4R</th>
+                            <th>W5R</th>
+                        </tr>
+                    </thead>
+                    <tbody >
+                        {% for row in sheet_data %}
+				
+                        <tr class="scrollable-body">
+			    <td>{{ row['Patient ID'] }}</td>
+                            <td>{{ row['Name'] }}</td>
+                            <td>{{ row['Age'] }}</td>
+                            <td>{{ row['Gender'] }}</td>
+                            <td>{{ row['P'] }}</td>
+                            <td>{{ row['Q'] }}</td>
+                            <td>{{ row['R'] }}</td>
+                            <td>{{ row['S'] }}</td>
+                            <td>{{ row['T'] }}</td>
+                            <td>{{ row['RR'] }}</td>
+                            <td>{{ row['PR'] }}</td>
+                            <td>{{ row['QRS'] }}</td>
+                            <td>{{ row['QT'] }}</td>
+                            <td>{{ row['ST'] }}</td>
+                            <td>{{ row['QTC'] }}</td>
+                            <td>{{ row['W1'] }}</td>
+                            <td>{{ row['W2'] }}</td>
+                            <td>{{ row['W3'] }}</td>
+                            <td>{{ row['W4'] }}</td>
+                            <td>{{ row['W5'] }}</td>
+			    <td>{{ row['W1R'] }}</td>
+                            <td>{{ row['W2R'] }}</td>
+                            <td>{{ row['W3R'] }}</td>
+                            <td>{{ row['W4R'] }}</td>
+                            <td>{{ row['W5R'] }}</td>
+				
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+		</div>
+	      </div>
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>    
+    <div class="p-1 my-container active-cont p-2">
+        <div class="row analysis">
+            <div class="col-lg-12 col-xl-12 col-sm-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Heart Signal</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="image-container" style: "max-width: 100%;  height: 100%; overflow: hidden;">
+                            <img style= "width: 100%;height: auto;" id="patientImage">
+                        </div>
+                    </div>
+                </div>
+          
+
+           </div>
+
+        </div>
+        <div class="card finaldatatable">
+            <div class="card-header">
+                <h3>Final Data</h3>
+            </div>
+            <div class="card-body">
+                <table id="finaldata" class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>P</th>
+                            <th>Q</th>
+                            <th>R</th>
+                            <th>S</th>
+                            <th>T</th>
+                            <th>RR</th>
+                            <th>PR</th>
+                            <th>QRS</th>
+
+                            <th>QT</th>
+                            <th>ST</th>
+                            <th>QTc</th>
+                        </tr>
+                    </thead>
+                    <tbody id="final-data"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card collecteddatatable">
+            <div class="card-header">
+                <h3>Collected Data</h3>
+            </div>
+            <div class="card-body">
+                <table id="collecteddata" class="table">
+                    <thead>
+                        <tr>
+                            <th>P</th>
+                            <th>Q</th>
+                            <th>R</th>
+                            <th>S</th>
+                            <th>T</th>
+                            <th>RR</th>
+                            <th>PR</th>
+                            <th>QRS</th>
+
+                            <th>QT</th>
+                            <th>ST</th>
+                            <th>QTc</th>
+                        </tr>
+                    </thead>
+                    <tbody id="collecteddata-body">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript to handle form submission and display data -->
+    <script>
+        // Variables to store the sum of each column
+        let totalP = 0;
+        let totalQ = 0;
+        let totalR = 0;
+        let totalS = 0;
+        let totalT = 0;
+        let totalPR = 0;
+        let totalQRS = 0;
+        let totalRR = 0;
+        let totalQT = 0;
+        let totalST = 0;
+        let totalQTc = 0;
+        let iteration = 20;
+
+
+
+
+        document.getElementById('startbtn').addEventListener('click', function () {
+            let count = 0;
+            const patientId = document.getElementById('patientid').value;
+            const patientName = document.getElementById('patientname').value;
+            const patientAge = document.getElementById('patientage').value;
+            const gender = document.getElementById('gender').value;
+            // Construct the image filename based on ID and name
+            const patientData = {
+                patientId: patientId,
+                patientName: patientName,
+                patientAge: patientAge,
+                gender: gender
+            };
+
+            function generateAndDisplayData() {
+                // Check if we've generated and displayed 10 data entries
+                if (count >= iteration) {
+                    console.log(totalP)
+                    console.log(patientId)
+			count = 0;
+			startButton.disabled = false;
+        // Construct the image filename based on ID and name
+        const imageName = `${patientId}-${patientName}.png`;
+console.log("Image: ",imageName);
+
+        // Get the image element
+        const patientImage = document.getElementById('patientImage');
+
+        // Set the image source
+        patientImage.src = `../static/ecgsignal/${imageName}`;
+
+                    // Display the accumulated totals in the final data table
+                    totalP = (totalP / iteration).toFixed(2);
+                    totalQ = (totalQ / iteration).toFixed(2);
+                    totalR = (totalR / iteration).toFixed(2);
+                    totalS = (totalS / iteration).toFixed(2);
+                    totalT = (totalT / iteration).toFixed(2);
+                    totalRR = (totalRR / iteration).toFixed(2);
+                    totalPR = (totalPR / iteration).toFixed(2);
+                    totalQRS = (totalQRS / iteration).toFixed(2);
+                    totalQT = (totalQT / iteration).toFixed(2);
+                    totalST = (totalST / iteration).toFixed(2);
+                    totalQTc = (totalQTc / iteration).toFixed(2);
+                    const tableBody = document.getElementById('final-data');
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+            	<td>${patientId}</td>
+                <td>${patientName}</td>
+                <td>${patientAge}</td>
+                <td>${gender}</td>
+            	<td>${totalP}</td>
+                <td>${totalQ}</td>
+                <td>${totalR}</td>
+                <td>${totalS}</td>
+                <td>${totalT}</td>
+		<td>${totalRR}</td>
+                <td>${totalPR}</td>
+                <td>${totalQRS}</td>
+                <td>${totalQT}</td>
+                <td>${totalST}</td>
+                <td>${totalQTc}</td>
+        `;
+
+                    // Append the new row to the "finaldatatable"
+                    tableBody.appendChild(newRow);
+                    return;  // Stop generating after 10 entries
+                }
+
+                // Send a POST request to start data generation
+                fetch('/start', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(patientData)
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        // Update the table with the received data
+                        const tableBody = document.getElementById('collecteddata-body');
+                        const newRow = document.createElement('tr');
+                        newRow.innerHTML = `
+                    <td>${data.P}</td>
+                    <td>${data.Q}</td>
+                    <td>${data.R}</td>
+                    <td>${data.S}</td>
+                    <td>${data.T}</td>
+                    <td>${data.RR}</td>
+                    <td>${data.PR}</td>
+                    <td>${data.QRS}</td>
+
+                    <td>${data.QT}</td>
+                    <td>${data.ST}</td>
+                    <td>${data.QTc}</td>
+                `;
+                        tableBody.appendChild(newRow);
+
+                        // Update column totals
+                        totalP += parseFloat(data.P);
+                        totalQ += parseFloat(data.Q);
+                        totalR += parseFloat(data.R);
+                        totalS += parseFloat(data.S);
+                        totalT += parseFloat(data.T);
+                        totalRR += parseFloat(data.RR);
+                        totalPR += parseFloat(data.PR);
+                        totalQRS += parseFloat(data.QRS);
+
+                        totalQT += parseFloat(data.QT);
+                        totalST += parseFloat(data.ST);
+                        totalQTc += parseFloat(data.QTc);
+
+                        count++;  // Increment the count
+
+                        // Generate the next data entry
+                        generateAndDisplayData();
+                    });
+            }
+
+
+            // Start generating data entries
+            generateAndDisplayData();
+        });
+
+
+        document.getElementById('clearbtn').addEventListener('click', function () {
+            // Clear the "collecteddata" table
+            const collectedDataTable = document.getElementById('collecteddata-body');
+            collectedDataTable.innerHTML = '';
+
+            // Clear the "final-data" table
+            const finalDataTable = document.getElementById('final-data');
+            finalDataTable.innerHTML = '';
+
+            window.location.href = '/';
+        });
+
+        // Disable buttons initially
+        const startButton = document.getElementById('startbtn');
+        const clearButton = document.getElementById('clearbtn');
+
+        startButton.disabled = true;
+        clearButton.disabled = true;
+
+        // Add an event listener to the form for input validation
+        const patientForm = document.getElementById('patient-form');
+        patientForm.addEventListener('input', function () {
+            const patientId = document.getElementById('patientid').value;
+            const patientName = document.getElementById('patientname').value;
+            const patientAge = document.getElementById('patientage').value;
+            const gender = document.getElementById('gender').value;
+
+            const isFormFilled = patientId && patientName && patientAge && gender !== "";
+
+            // Enable buttons if the form is correctly filled, disable otherwise
+            startButton.disabled = !isFormFilled;
+            clearButton.disabled = !isFormFilled;
+        });
+
+    </script>
+
+
+
+
+    <!-- bootstrap js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-b5kHyXgcpbZJO/tY9Ul7kGkf1S0CWuKcCD38l8YkeH8z8QjE0GmW1gYU5S9FOnJ0"
+        crossorigin="anonymous"></script>
+</body>
+
+</html>
+
+
