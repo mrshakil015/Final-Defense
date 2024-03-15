@@ -1,5 +1,4 @@
 env/
 cache/
 exports/
-.env
-.vscode
+node_modules

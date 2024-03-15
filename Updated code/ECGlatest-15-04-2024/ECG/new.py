@@ -65,12 +65,15 @@ csv_data = {
     'QTc': []
 }
 prevR=0
+prevRR=0
+defRRavg = 0
 pass_count = 0
 iteration = 20
 function_active = False
 data_entry1= {}
 W1=W2=W3=W4=W5=0
-W1R=W2R=W3R=W4R=W5R=0
+RRavg1=RRavg2=RRavg3=RRavg4=RRavg5=0
+OW1=OW2=OW3=OW4=OW5=0
 signal_value = {
     'P': [],
     'Q': [],
@@ -222,7 +225,7 @@ def index():
     return render_template('newinterface.html', sheet_data=sheet_data)
 
 def reset_data():
-    global  signal_value,csv_data, function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT,totalST, totalQTC
+    global  signal_value,csv_data, function_active, pass_count,defRRavg, prevR,prevRR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
     
     signal_value = {    
         'P': [],
@@ -271,7 +274,7 @@ def start_data_generation():
     print("Patient Id is: ",patient_id)
     ecgmood = 4
     
-    global data_entry1,W1,W2,W3,W4,W5,W1R,W2R,W3R,W4R,W5R,function_active, pass_count, prevR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalST, totalQTC
+    global data_entry1,W1,W2,W3,W4,W5,RRavg1,RRavg2,RRavg3,RRavg4,RRavg5, OW1, OW2, OW3, OW4, OW5, function_active, pass_count, defRRavg, prevR, prevRR, totalP, totalQ, totalR, totalS, totalT, totalRR, totalPR, totalQRS, totalQT, totalQTC
     
 
     while not function_active:
@@ -324,6 +327,7 @@ def start_data_generation():
             qt = round((((t + rr * 0.13) - q + 5) / 50),2)
             st = round((t - s)/100)
             prevR=r
+            prevRR=rr
             
             if pR != 0:
                 qtc = round((qt / (100 * math.sqrt(pR)) * 100),2)
@@ -353,16 +357,16 @@ def start_data_generation():
                 
                 #--------Store w value-----------
                 if pass_count >=0 and pass_count <4:
-                    W1 = W1 + r
+                    W1 = W1 + rr
                     print("it work: ", W1)
                 elif pass_count >=4 and pass_count <8:
-                    W2 = W2 + r
+                    W2 = W2 + rr
                 elif pass_count >=8 and pass_count <12:
-                    W3 = W3 + r
+                    W3 = W3 + rr
                 elif pass_count >=12 and pass_count <16:
-                    W4 = W4 + r
+                    W4 = W4 + rr
                 elif pass_count >=16 and pass_count <20:
-                    W5 = W5 + r
+                    W5 = W5 + rr
                 
                 data_entry = {
             #         dcount = dcount + 1
@@ -432,11 +436,19 @@ def start_data_generation():
                     print("W1 value: ", W1)
                     print("W2 value: ", W2)
                     print("W3 value: ", W3)
-                    W1R = round(W1/4, 2)
-                    W2R = round(W2/4, 2)
-                    W3R = round(W3/4, 2)
-                    W4R = round(W4/4, 2)
-                    W5R = round(W5/4, 2)
+                    RRavg1 = round(W1/4, 2)
+                    RRavg2 = round(W2/4, 2)
+                    RRavg3 = round(W3/4, 2)
+                    RRavg4 = round(W4/4, 2)
+                    RRavg5 = round(W5/4, 2)
+                    
+                    #--- Define Overall Window (OW)---
+                    OW1 = round((RRavg1 - defRRavg)/50, 2)
+                    OW2 = round((RRavg2 - RRavg1)/50, 2)
+                    OW3 = round((RRavg3 - RRavg2)/50, 2)
+                    OW4 = round((RRavg4 - RRavg3)/50, 2)
+                    OW5 = round((RRavg5 - RRavg4)/50, 2)
+                    
                     function_active = True
                     pass_count=0
                     image_path = generate_ecg_signal(signal_value, patient_id, patient_name, patient_age)
@@ -455,16 +467,17 @@ def start_data_generation():
                     sheet = gc.open_by_url(sheet_url).worksheet(sheet_name)
                     
                     average_data = {key: value /iteration for key, value in sheet_data.items()}
-                    combined_data = {**patient_data, **average_data,"W1":W1,"W2":W2,"W3":W3,"W4":W4,"W5":W5,"W1R":W1R,"W2R":W2R,"W3R":W3R,"W4R":W4R,"W5R":W5R }
+                    combined_data = {**patient_data, **average_data,"W1":W1,"W2":W2,"W3":W3,"W4":W4,"W5":W5,"RRavg1":RRavg1,"RRavg2":RRavg2,"RRavg3":RRavg3,"RRavg4":RRavg4,"RRavg5":RRavg5,"OW1":OW1,"OW2":OW2,"OW3":OW3,"OW4":OW4,"OW5":OW5 }
                     print("Average data: ", average_data)
 
                     # Extract values from the dictionary and prepare for update
-                    values = [combined_data[key] for key in ['Patient ID','Name','Age','Gender','P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT','ST', 'QTc','W1','W2','W3','W4','W5','W1R','W2R','W3R','W4R','W5R']]
+                    values = [combined_data[key] for key in ['Patient ID','Name','Age','Gender','P', 'Q', 'R', 'S', 'T', 'RR', 'PR', 'QRS', 'QT','ST', 'QTc','W1','W2','W3','W4','W5','RRavg1','RRavg2','RRavg3','RRavg4','RRavg5', 'OW1','OW2','OW3','OW4','OW5']]
 
                     # Append the values as a new row
                     sheet.append_row(values)
                     W1=W2=W3=W4=W5=0
-                    W1R=W2R=W3R=W4R=W5R=0
+                    RRavg1=RRavg2=RRavg3=RRavg4=RRavg5=0
+                    OW1=OW2=OW3=OW4=OW5=0
                     #Store sheet data on the csv
                     
                     data_file_name = f"{patient_id}-{patient_name}.csv"
